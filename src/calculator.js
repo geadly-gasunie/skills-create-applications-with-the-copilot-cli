@@ -7,8 +7,11 @@
  *   subtract  (-)  - Subtraction:    a - b
  *   multiply  (*)  - Multiplication: a * b
  *   divide    (/)  - Division:       a / b (division by zero is an error)
+ *   modulo    (%)  - Modulo:         a % b (modulo by zero is an error)
+ *   power     (^)  - Exponentiation: a ** b
+ *   sqrt           - Square root:    √a (negative numbers are an error)
  *
- * Usage: node src/calculator.js <operation> <a> <b>
+ * Usage: node src/calculator.js <operation> <a> [b]
  * Example: node src/calculator.js add 2 3   -> 5
  */
 
@@ -35,26 +38,50 @@ function divide(a, b) {
   return a / b;
 }
 
-const operations = { add, subtract, multiply, divide };
+// Modulo; throws on modulo by zero
+function modulo(a, b) {
+  if (b === 0) {
+    throw new Error('Modulo by zero is not allowed.');
+  }
+  return a % b;
+}
+
+// Exponentiation; throws when the result is not a finite real number
+function power(a, b) {
+  const result = a ** b;
+  if (!Number.isFinite(result)) {
+    throw new Error('Exponentiation must produce a finite number.');
+  }
+  return result;
+}
+
+// Square root; throws for negative numbers
+function sqrt(a) {
+  if (a < 0) {
+    throw new Error('Square root of a negative number is not allowed.');
+  }
+  return Math.sqrt(a);
+}
+
+const operations = { add, subtract, multiply, divide, modulo, power, sqrt };
 
 function main(args) {
-  const [op, rawA, rawB] = args;
+  const [op, ...rawOperands] = args;
   const fn = operations[op];
 
-  if (!fn || args.length !== 3) {
-    console.error('Usage: node calculator.js <add|subtract|multiply|divide> <a> <b>');
+  if (!fn || rawOperands.length !== fn.length) {
+    console.error('Usage: node calculator.js <add|subtract|multiply|divide|modulo|power> <a> <b> | <sqrt> <a>');
     process.exit(1);
   }
 
-  const a = Number(rawA);
-  const b = Number(rawB);
-  if (Number.isNaN(a) || Number.isNaN(b)) {
+  const operands = rawOperands.map(Number);
+  if (operands.some(Number.isNaN)) {
     console.error('Error: operands must be numbers.');
     process.exit(1);
   }
 
   try {
-    console.log(fn(a, b));
+    console.log(fn(...operands));
   } catch (err) {
     console.error(`Error: ${err.message}`);
     process.exit(1);
@@ -65,4 +92,4 @@ if (require.main === module) {
   main(process.argv.slice(2));
 }
 
-module.exports = { add, subtract, multiply, divide };
+module.exports = { add, subtract, multiply, divide, modulo, power, sqrt };
