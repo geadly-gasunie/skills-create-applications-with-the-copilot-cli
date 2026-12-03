@@ -92,4 +92,4 @@ if (require.main === module) {
   main(process.argv.slice(2));
 }
 
-module.exports = { add, subtract, multiply, divide, modulo, power, sqrt };
+module.exports = { add, subtract, multiply, divide, modulo, power, sqrt, squareRoot: sqrt };
