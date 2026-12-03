@@ -1,6 +1,6 @@
 const { spawnSync } = require('child_process');
 const path = require('path');
-const { add, subtract, multiply, divide } = require('../calculator');
+const { add, subtract, multiply, divide, modulo, power, sqrt, squareRoot } = require('../calculator');
 
 const cli = path.join(__dirname, '..', 'calculator.js');
 const run = (...args) => spawnSync('node', [cli, ...args], { encoding: 'utf8' });
@@ -43,16 +43,68 @@ describe('divide', () => {
   });
 });
 
+describe('modulo', () => {
+  test('5 % 2 = 1', () => expect(modulo(5, 2)).toBe(1));
+  test('remainder of positive numbers', () => expect(modulo(10, 3)).toBe(1));
+  test('negative dividend', () => expect(modulo(-10, 3)).toBe(-1));
+  test('evenly divisible numbers have no remainder', () => expect(modulo(6, 3)).toBe(0));
+  test('modulo by zero throws', () => {
+    expect(() => modulo(5, 0)).toThrow('Modulo by zero is not allowed.');
+  });
+});
+
+describe('power', () => {
+  test('raises a number to a positive power', () => expect(power(2, 3)).toBe(8));
+  test('zero exponent returns one', () => expect(power(2, 0)).toBe(1));
+  test('supports negative powers', () => expect(power(2, -2)).toBe(0.25));
+  test('rejects a non-real result', () => {
+    expect(() => power(-1, 0.5)).toThrow('Exponentiation must produce a finite number.');
+  });
+  test('rejects a non-finite result', () => {
+    expect(() => power(2, 1024)).toThrow('Exponentiation must produce a finite number.');
+  });
+});
+
+describe('sqrt', () => {
+  test('square root of a perfect square', () => expect(sqrt(9)).toBe(3));
+  test('square root of zero', () => expect(sqrt(0)).toBe(0));
+  test('negative input throws', () => {
+    expect(() => sqrt(-1)).toThrow('Square root of a negative number is not allowed.');
+  });
+});
+
+describe('squareRoot', () => {
+  test('square root of 16 is 4', () => expect(squareRoot(16)).toBe(4));
+  test('returns a non-integer square root', () => expect(squareRoot(2)).toBeCloseTo(Math.SQRT2));
+  test('square root of zero is zero', () => expect(squareRoot(0)).toBe(0));
+  test('negative input throws', () => {
+    expect(() => squareRoot(-1)).toThrow('Square root of a negative number is not allowed.');
+  });
+});
+
 describe('CLI', () => {
   test.each([
     [['add', '2', '3'], '5'],
     [['subtract', '10', '4'], '6'],
     [['multiply', '45', '2'], '90'],
     [['divide', '20', '5'], '4'],
+    [['modulo', '5', '2'], '1'],
+    [['power', '2', '3'], '8'],
+    [['sqrt', '16'], '4'],
   ])('%j prints %s', (args, expected) => {
     const res = run(...args);
     expect(res.status).toBe(0);
     expect(res.stdout.trim()).toBe(expected);
+  });
+
+  test.each([
+    [['modulo', '1', '0'], 'Modulo by zero'],
+    [['power', '2', '1024'], 'finite number'],
+    [['sqrt', '-1'], 'negative number'],
+  ])('%j exits with an error', (args, message) => {
+    const res = run(...args);
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain(message);
   });
 
   test('division by zero exits with error', () => {
